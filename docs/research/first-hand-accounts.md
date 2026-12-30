@@ -1,0 +1,24 @@
+# First-hand accounts: car workshops
+
+Read 31 Dec 2026. Videos were read as auto-generated Hindi captions, paraphrased by me. Forum posts are self-selected and mostly from unhappy customers.
+
+## People who did the job
+
+| Who | What they said | Source |
+|---|---|---|
+| Former assistant manager, 3 years in the industry | The advisor owns the car from receiving to delivery. A promised time is given at check-in, then the advisor keeps asking the job controller or walks to the floor to see if work is moving. Photos at check-in matter because scratches, mats and pen drives get disputed at delivery. A complaint call 2 to 3 days later comes back to the advisor | [video](https://www.youtube.com/watch?v=GGhU59i3iNc), 2025 |
+| Former service advisor | Managers check several times a day how many job cards, how much labour, parts, warranties and add-ons each advisor sold. After one complaint the same managers shame the advisor in front of others. Base pay was about 20,000 a month at most; when incentives were withheld, seven advisors together stopped selling add-ons | [video](https://www.youtube.com/watch?v=AGdVu2zlWRE), 2024 |
+| Job explainer channel | Advisors make a WhatsApp group per car. Progress photos, extra-work approval and the final bill go through it | [video](https://www.youtube.com/watch?v=XMYA5mJAWVc), Jul 2026 |
+| Commenter who left the job | Calls it toxic, moved to a railway job | same video, comments |
+
+## Customers
+
+- An Audi owner agreed to about 4 lakh, asked on WhatsApp for necessary work only, and was handed a bill of about 5.5 lakh. The estimate copy was never given. [Team-BHP](https://www.team-bhp.com/news/service-centre-bills-me-rs-55l-repairs-my-q3-without-my-consent), Jun 2022. One side's account.
+- A Honda owner found two treatments on the bill that they had not asked for and nobody explained. [Team-BHP](https://www.team-bhp.com/forum/indian-car-dealerships/270466-my-experience-honda-service.html), Sep 2023.
+- A 10-page thread (123,000 views) discusses a leaked incentive sheet: about 50 rupees to the advisor per unnecessary add-on. Posters say advisors are ranked by billing. [Team-BHP](https://www.team-bhp.com/forum/indian-car-scene/227958-incentives-service-advisors-receive-upselling-you-unnecessary-add-ons.html), Oct 2020.
+
+## What this changes
+
+1. **The workaround is a WhatsApp group per car.** It is already the status page, the approval form and the record.
+2. **Surprise bills are partly an incentive problem, not an information problem.** A tool that exposes unapproved lines works against how some workshops earn. Whoever buys it must be someone who pays for the complaint: an owner who lives on repeat customers, or the car maker.
+3. **Checking progress means walking.** The advisor gives the promise but does not control the work.
