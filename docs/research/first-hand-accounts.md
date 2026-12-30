@@ -22,3 +22,14 @@ Read 31 Dec 2026. Videos were read as auto-generated Hindi captions, paraphrased
 1. **The workaround is a WhatsApp group per car.** It is already the status page, the approval form and the record.
 2. **Surprise bills are partly an incentive problem, not an information problem.** A tool that exposes unapproved lines works against how some workshops earn. Whoever buys it must be someone who pays for the complaint: an owner who lives on repeat customers, or the car maker.
 3. **Checking progress means walking.** The advisor gives the promise but does not control the work.
+
+## A lab that measured its own late reports
+
+[BMJ Open Quality 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6830465/), opened and read. One accredited non-profit hospital lab in New Delhi, about 500 tests a day, data from 2013. Old, one site, a hospital and not a standalone centre.
+
+- 16%, 13% and 13% of outpatient reports were not ready at the promised time in three consecutive months.
+- Main cause: the consultant had no fixed time to verify results. Fixing that alone brought most of the improvement, to under 3% in most months. **No software was needed for it.**
+- Asked to type a reason for each delay, compliance was 17% in the first test, then 63%.
+- Of 61 delayed tests with a reason: 40 equipment breakdown, 11 sample never received, 7 quality control out of range, 3 fresh sample needed.
+- Those 11 were not late at all: the software marked every test as booked once the first sample arrived. The record was wrong, not the lab.
+- The front desk was then shown each delay and phoned all patients (28 delays in the test). It became standard work.
