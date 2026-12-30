@@ -33,3 +33,16 @@ Read 31 Dec 2026. Videos were read as auto-generated Hindi captions, paraphrased
 - Of 61 delayed tests with a reason: 40 equipment breakdown, 11 sample never received, 7 quality control out of range, 3 fresh sample needed.
 - Those 11 were not late at all: the software marked every test as booked once the first sample arrived. The record was wrong, not the lab.
 - The front desk was then shown each delay and phoned all patients (28 delays in the test). It became standard work.
+
+## How a job card moves through an authorised workshop
+
+[Team-BHP thread, Oct 2020](https://www.team-bhp.com/forum/indian-car-dealerships/228327-journey-job-card-authorised-service-stations.html), opened and read. One forum member's detailed account; their job is not stated on the page. Medium confidence, authorised workshops only, six years old.
+
+- The advisor keeps a personal daily register of cars and phone numbers, partly to answer customer calls without walking to the floor. The floor supervisor keeps a second register.
+- For extra work: the technician notes it on the job card, the advisor checks whether it is really needed, asks the parts desk for price and stock, then calls the customer. Approved and refused items are written on the card. So approval is already recorded, on paper.
+- Advisors usually quote 10 to 20% above the expected cost to leave room for small parts.
+- Two evening queues are named: one person auditing parts entries and one person billing. A finished car can wait on paper, not on repair.
+- Advisors avoid opening a card as "repeat complaint" because it raises a number they are judged on. Recorded reasons can be bent by targets.
+- A reply says small workshops skip most of this: one person handles the car and approval is by call or WhatsApp.
+
+What this changes (my inference): "Finding to Yes" must save the advisor the parts-desk trip and the explaining, because recording the yes is not new. "Ready at Five" must cover billing and parts audit as causes, and matters less in small workshops.
