@@ -1,12 +1,12 @@
 "use client";
 export type Ai = { connected: boolean; model: string; manageUrl: string | null };
 
-export function AiConnection({ ai, onChange }: { ai: Ai | null; onChange: () => Promise<void> }) {
+export function AiConnection({ ai, setupId, onChange }: { setupId: string; ai: Ai | null; onChange: () => Promise<void> }) {
   if (!ai) return <p className="ai">Checking AI connection</p>;
   if (!ai.connected)
     return (
       <p className="ai">
-        <a className="button" href="/api/openrouter/connect">Connect OpenRouter</a>
+        <a className="button" href={`/api/openrouter/connect?from=${setupId}`}>Connect OpenRouter</a>
       </p>
     );
   return (

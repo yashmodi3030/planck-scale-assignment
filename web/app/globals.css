@@ -23,7 +23,28 @@ button { cursor: pointer; }
 .ai { display: flex; gap: 1rem; align-items: center; min-height: 2.75rem; }
 .ai .on::before { content: ""; display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; background: #67d29a; margin-right: .5rem; }
 .ai .button { background: #fff; color: var(--ink); }
-.ai .quiet { color: #fff; }
+.ai .quiet, .replay { color: #fff; }
+
+/* Tutorial */
+[inert] { opacity: .32; transition: opacity .2s; }
+[data-tour-on] { opacity: 1; outline: 4px solid #1f7a8c; outline-offset: 5px; }
+/* Checking the form means comparing it with the message, so both stay readable. */
+.composer:has(label[data-tour-on]) [inert]:not(.button) { opacity: 1; }
+label[data-tour-on] { outline: none; }
+.top [data-tour-on] { outline-color: #ffd166; outline-offset: 2px; }
+.tour { position: absolute; z-index: 5; width: 23rem; padding: 1.1rem 1.25rem; display: grid; gap: .5rem; background: var(--ink); color: #fff; border-radius: .4rem; box-shadow: 0 0 0 3px #fff; }
+.tour:focus { outline: none; }
+.tour .actions { align-items: center; margin-top: .4rem; }
+.tour .button { background: #fff; color: var(--ink); }
+.tour .button:focus-visible, .tour .quiet:focus-visible { outline-color: #ffd166; }
+.tour .quiet { min-height: 2.75rem; }
+.tour .count { margin-left: auto; color: #bfd3dc; }
+.tour[data-side="center"] { position: fixed; inset: 0; margin: auto; width: min(30rem, calc(100vw - 2rem)); height: fit-content; }
+.tour[data-side="sheet"] { position: fixed; inset: auto 0 0; width: auto; border-radius: .6rem .6rem 0 0; }
+.tour::before { content: ""; position: absolute; border: 10px solid transparent; }
+.tour[data-side="right"]::before { right: 100%; top: .8rem; border-right-color: var(--ink); }
+.tour[data-side="left"]::before { left: 100%; top: .8rem; border-left-color: var(--ink); }
+.tour[data-side="below"]::before { bottom: 100%; left: 1.2rem; border-bottom-color: var(--ink); }
 
 main { padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 3vw, 2.5rem) 4rem; max-width: 88rem; margin: auto; }
 .headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 2rem; margin-bottom: 1rem; }
@@ -100,10 +121,11 @@ blockquote { color: var(--mute); white-space: pre-wrap; overflow-wrap: anywhere;
 .history .by, .history time { color: var(--mute); }
 
 @media (max-width: 56rem) {
+  body:has(.tour) { padding-bottom: 60vh; }
   .work { grid-template-columns: minmax(0, 1fr); }
   .row-head { grid-template-columns: 1.1rem minmax(0, 1fr) auto; }
   .test { grid-column: 2 / -1; grid-row: 2; }
   .row-body { padding-left: .8rem; }
   .history li { grid-template-columns: 5rem 1fr; } .history .by { grid-column: 2; }
 }
-@media (prefers-reduced-motion: reduce) { .tube { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tube, [inert] { transition: none; } }

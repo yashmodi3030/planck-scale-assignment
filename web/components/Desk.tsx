@@ -1,25 +1,32 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { act, board, openBlockers, toldInTime, type Action, type State } from "@/lib/core";
 import { emptyDay, sampleDay } from "@/lib/sample";
 import type { Setup } from "@/lib/setup";
 import { SETUPS } from "@/lib/setups";
+import { resumeAt, STEPS, type Did } from "@/lib/tour";
 import { AddPromises } from "./AddPromises";
 import { AiConnection, type Ai } from "./AiConnection";
 import { Composer } from "./Composer";
 import { Problems } from "./Problems";
 import { Rail } from "./Rail";
 import { Row } from "./Row";
+import { Tour } from "./Tour";
 
 // shortcut: one browser holds the lab's day, move to a shared database when two people need the same desk (V2)
 const store = (setup: Setup) => `promise-desk-v2-${setup.id}`;
-const load = (setup: Setup): State => {
+/** The tutorial always runs on a sample day. `keep` is the day to put back when it ends. */
+type Touring = { step: number; keep: State | null };
+const load = (setup: Setup): { state: State; tour: Touring | null } => {
   try {
     const saved = JSON.parse(localStorage.getItem(store(setup)) ?? "null");
-    if (saved?.setup === setup.id && saved.reports && saved.blockers && saved.history) return saved;
+    if (saved?.setup === setup.id && saved.reports && saved.blockers && saved.history) {
+      const t = JSON.parse(localStorage.getItem(`${store(setup)}-tour`) ?? "null");
+      return { state: saved, tour: t && STEPS[t.step] ? { step: resumeAt(t.step), keep: t.keep } : null };
+    }
   } catch {} // unreadable or blocked storage: start with the sample day
-  return sampleDay(setup, Date.now());
+  return { state: sampleDay(setup, Date.now()), tour: { step: 0, keep: null } };
 };
 
 export type Dispatch = (a: Action) => string | null;
@@ -34,13 +41,18 @@ export function Desk({ setupId }: { setupId: string }) {
   const [sure, setSure] = useState(false);
   const [ai, setAi] = useState<Ai | null>(null);
 
+  const [tour, setTour] = useState<Touring | null>(null);
+  const page = useRef<HTMLDivElement>(null);
+
   const refreshAi = useCallback(async () => {
     const r = await fetch("/api/openrouter/status").catch(() => null);
     setAi(r?.ok ? await r.json() : { connected: false, model: "", manageUrl: null });
   }, []);
 
   useEffect(() => {
-    setState(load(setup));
+    const start = load(setup);
+    setState(start.state);
+    setTour(start.tour);
     setNow(Date.now());
     const tick = setInterval(() => setNow(Date.now()), 15_000);
     const result = new URLSearchParams(location.search).get("ai");
@@ -58,13 +70,40 @@ export function Desk({ setupId }: { setupId: string }) {
   useEffect(() => {
     if (!state) return;
     try {
+      const key = `${store(setup)}-tour`;
+      if (tour) localStorage.setItem(key, JSON.stringify(tour));
       localStorage.setItem(store(setup), JSON.stringify(state));
+      if (!tour) localStorage.removeItem(key);
     } catch {
       setNotice("This browser is not saving changes. They will be lost when you close the page.");
     }
-  }, [state, setup]);
+  }, [state, tour, setup]);
+
+  // This step is about a report that is on time, so it opens one.
+  const stepId = tour && STEPS[tour.step].id;
+  useLayoutEffect(() => {
+    if (state && stepId === "ready") setOpenId(board(state, Date.now()).find((l) => l.status === "ok")?.report.id ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepId]);
 
   if (!state) return <main className="loading">Opening the desk</main>;
+
+  const did = (what: Did) => setTour((t) => (t && STEPS[t.step].done === what ? { ...t, step: t.step + 1 } : t));
+  const startTour = (keep: State | null) => {
+    const t = Date.now();
+    setState(sampleDay(setup, t));
+    setNow(t);
+    setOpenId(null);
+    setNotice("");
+    setTour({ step: 0, keep });
+  };
+  const endTour = () => {
+    if (tour?.keep) setState(tour.keep);
+    setTour(null);
+    setOpenId(null);
+    setNotice(!tour?.keep ? `This sample day is yours to try. Nothing here reaches a real ${person}.` : tour.keep.reports.length ? "Your day is back as you left it." : `The day is empty. Add your own ${items} below.`);
+    scrollTo({ top: 0 });
+  };
 
   const dispatch: Dispatch = (a) => {
     const t = Date.now();
@@ -72,6 +111,7 @@ export function Desk({ setupId }: { setupId: string }) {
       const next = act(state, a, t);
       setState(next);
       setNow(t);
+      did(a.type);
       return null;
     } catch (e) {
       return e instanceof Error ? e.message : "That did not work.";
@@ -79,17 +119,13 @@ export function Desk({ setupId }: { setupId: string }) {
   };
 
   // Own entries cannot be loaded again, so the first click on a day with them only warns.
-  const restart = (day: typeof sampleDay, done: string) => {
+  const restart = (keep: State | null) => {
     if (!state.sample && state.reports.length && !sure) {
       setSure(true);
       return setNotice(`This removes your ${state.reports.length} ${items} and the history from this browser. Click again to go ahead.`);
     }
     setSure(false);
-    const t = Date.now();
-    setState(day(setup, t));
-    setNow(t);
-    setOpenId(null);
-    setNotice(done);
+    startTour(keep);
   };
 
   const looks = board(state, now);
@@ -109,13 +145,14 @@ export function Desk({ setupId }: { setupId: string }) {
   const rows = (list: typeof looks) => (
     <ul className="rows">
       {list.map((l) => (
-        <Row key={l.report.id} setup={setup} look={l} now={now} open={openId === l.report.id} onToggle={() => setOpenId(openId === l.report.id ? null : l.report.id)} dispatch={dispatch} onApproved={approved} />
+        <Row key={l.report.id} setup={setup} look={l} now={now} open={openId === l.report.id} onToggle={() => { setOpenId(openId === l.report.id ? null : l.report.id); did("opened"); }} dispatch={dispatch} onApproved={approved} />
       ))}
     </ul>
   );
 
   return (
     <>
+      <div ref={page}>
       <header className="top">
         <p className="brand">Promise Desk</p>
         <p className="lab">{setup.business}{state.sample ? `, sample day with invented ${people}` : ""}</p>
@@ -123,7 +160,8 @@ export function Desk({ setupId }: { setupId: string }) {
           <Link href="/" aria-current={setup.id === "lab" ? "page" : undefined}>Lab</Link>
           <Link href="/car" aria-current={setup.id === "car" ? "page" : undefined}>Car service</Link>
         </nav>
-        <AiConnection ai={ai} onChange={refreshAi} />
+        <button className="quiet replay" onClick={() => startTour(state)}>Tutorial</button>
+        <AiConnection setupId={setup.id} ai={ai} onChange={refreshAi} />
       </header>
       <main>
         <div className="headline">
@@ -138,12 +176,12 @@ export function Desk({ setupId }: { setupId: string }) {
         <p className="notice" role="status">{notice}</p>
         <div className="work">
           <div className="side">
-            <Composer state={state} now={now} ai={ai} dispatch={dispatch} onAiLost={refreshAi} onSaved={(s) => { setNotice(s); setOpenId(null); }} />
+            <Composer key={tour ? "tour" : "desk"} tour={tour && did} state={state} now={now} ai={ai} dispatch={dispatch} onAiLost={refreshAi} onSaved={(s) => { setNotice(s); setOpenId(null); }} />
             <Problems blockers={openBlockers(state)} state={state} now={now} dispatch={dispatch} />
           </div>
           <div className="lists">
             {toTell.length > 0 && (
-              <section>
+              <section className="tell">
                 <h2>Tell these {people} first</h2>
                 {rows(toTell)}
               </section>
@@ -172,13 +210,15 @@ export function Desk({ setupId }: { setupId: string }) {
             </details>
             <AddPromises setup={setup} state={state} dispatch={dispatch} onAdded={setNotice} />
             <div className="actions">
-              <button className="button light" onClick={() => restart(sampleDay, "A fresh sample day is loaded.")}>Start a fresh sample day</button>
-              <button className="button light" onClick={() => restart(emptyDay, `The day is empty. Add your own ${items} below.`)}>Start an empty day</button>
+              <button className="button light" onClick={() => restart(null)}>Start a fresh sample day</button>
+              <button className="button light" onClick={() => restart(emptyDay(setup, Date.now()))}>Start an empty day</button>
             </div>
             <Link className="quiet" href="/test">How well does the AI read messages?</Link>
           </div>
         </div>
       </main>
+      </div>
+      {tour && <Tour page={page} setup={setup} step={tour.step} onNext={() => (tour.step === STEPS.length - 1 ? endTour() : setTour({ ...tour, step: tour.step + 1 }))} onEnd={endTour} />}
     </>
   );
 }

@@ -85,6 +85,10 @@ export const lab: Setup = {
     "Biochem machine chal gayi, samples laga diye",
     "Aaj lunch kaun la raha hai?",
   ],
+  practice: {
+    event: "blocked", kind: "machine", station: "chem", report_numbers: [], quote: "Biochem analyser band hai",
+    time_quote: "2 ghante mein theek ho jayega", time_means: "works_again", back_in_minutes: 120, back_at_clock: "",
+  },
   sample: [
     [1031, "Farida K.", "Complete blood count", "haem", "signoff", 30, "hinglish"],
     [1033, "Joseph M.", "Kidney function", "chem", "running", -10, "en"],

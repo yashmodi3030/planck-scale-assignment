@@ -85,7 +85,8 @@ One AI call per message, plus one to write down a voice note, which the person r
 | 10 | Car service centre on the same core | Built |
 | 11 | Add or paste own reports | Built |
 | 12 | Voice notes | Built. Tested with generated speech only |
-| 13 | Public link | Waiting for the owner's approval |
+| 13 | Public link | Live: https://promise-desk-lyart.vercel.app |
+| 14 | Step-by-step tutorial on every fresh day | Built. One part of the page is usable at a time, with a skip button |
 
 **V2:** shared data for several staff, home-builder repairs and marketplace seller setups, reading patient replies, owner's weekly view of causes.
 
@@ -159,3 +160,4 @@ Known break point: home-builder repairs need "failed again" and proof of the fix
 |---|---|---|
 | 31 Dec, 12:30 | First version | Idea approved by owner |
 | 31 Dec, 22:30 | V1 built: car service, own entries, voice, reading test. Model changed by the test | V1 approved by owner |
+| 1 Jan, 05:00 | Public link and tutorial. The owner found the page confusing on first use | Asked for by owner |

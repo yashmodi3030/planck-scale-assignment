@@ -19,7 +19,7 @@ npm run setup
 npm run dev
 ```
 
-Open http://localhost:3000. Connect your own OpenRouter account to use the AI reading, or fill in the form by hand.
+Live: https://promise-desk-lyart.vercel.app. On your own computer, open http://localhost:3000. Connect your own OpenRouter account to use the AI reading, or fill in the form by hand.
 
 ## Read more
 

@@ -13,3 +13,6 @@
 | 31 Dec | A second unseen set was written after the first round failed | Scoring again on messages we had already fixed for would have flattered the result |
 | 31 Dec | Voice notes become text the person reads first | One speech model heard job card 2046 as 2060 |
 | 31 Dec | The day is kept in one browser | Enough to test the idea. A shared database comes when two people use the same desk |
+| 1 Jan | Every fresh day starts with a tutorial that unlocks one part of the page at a time | The owner found the page confusing. Doing one full round teaches more than reading about it |
+| 1 Jan | The tutorial uses a saved AI answer, and says so | A first visitor has no account yet, and the lesson must not fail or wait on a model |
+| 1 Jan | The tutorial runs on a sample day and puts your own day back after it | Practice must never change real entries |

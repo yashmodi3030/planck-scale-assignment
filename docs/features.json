@@ -138,7 +138,18 @@
     "steps": [
       "Open the link on another device"
     ],
-    "passes": false,
-    "note": "Not deployed. Needs approval."
+    "passes": true,
+    "note": "Live at https://promise-desk-lyart.vercel.app. Checked in Chrome at phone, tablet and laptop sizes, not on a real phone."
+  },
+  {
+    "id": "tutorial",
+    "version": "v1",
+    "feature": "Step-by-step tutorial",
+    "steps": [
+      "Open the link for the first time, or click Tutorial",
+      "Follow the 15 steps; only the highlighted part works",
+      "Or click Skip tutorial"
+    ],
+    "passes": true
   }
 ]

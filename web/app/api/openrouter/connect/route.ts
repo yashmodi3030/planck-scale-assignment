@@ -17,6 +17,6 @@ export async function GET(req: NextRequest) {
     expiration: "7-days",
   }).toString();
   const res = NextResponse.redirect(url);
-  res.cookies.set(FLOW_COOKIE, seal(JSON.stringify({ verifier, state })), { ...cookieOptions, maxAge: 600 });
+  res.cookies.set(FLOW_COOKIE, seal(JSON.stringify({ verifier, state, from: req.nextUrl.searchParams.get("from") })), { ...cookieOptions, maxAge: 600 });
   return res;
 }

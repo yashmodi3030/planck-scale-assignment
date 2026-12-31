@@ -1,4 +1,6 @@
 // What one business type must describe. The rules in core.ts know nothing about any industry.
+import type { RawReading } from "./reading";
+
 export type Lang = "en" | "hi" | "hinglish";
 export const LANGS: Record<Lang, string> = { en: "English", hi: "Hindi", hinglish: "Hinglish" };
 type Words = Record<Lang, string>;
@@ -41,5 +43,7 @@ export type Setup = {
   need: { by: string; waiting: string };
   phrases: Record<Lang, Phrases>;
   examples: string[];
+  /** The saved AI answer to the first example, for the tutorial. */
+  practice: RawReading;
   sample: SampleRow[];
 };

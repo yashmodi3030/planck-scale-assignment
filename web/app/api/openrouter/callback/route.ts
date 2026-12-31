@@ -3,18 +3,19 @@ import { cookieOptions, FLOW_COOKIE, KEY_COOKIE, OPENROUTER, seal, unseal } from
 import { origin } from "@/lib/origin";
 
 export async function GET(req: NextRequest) {
+  const sealed = req.cookies.get(FLOW_COOKIE)?.value;
+  const opened = sealed ? unseal(sealed) : null;
+  const flow = opened ? (JSON.parse(opened) as { verifier: string; state: string; from?: string }) : null;
   const back = (result: "connected" | "cancelled" | "failed") => {
-    const res = NextResponse.redirect(`${origin(req)}/?ai=${result}`);
+    const res = NextResponse.redirect(`${origin(req)}/${flow?.from === "car" ? "car" : ""}?ai=${result}`);
     res.cookies.delete(FLOW_COOKIE);
     return res;
   };
   const code = req.nextUrl.searchParams.get("code");
   if (!code) return back("cancelled");
 
-  const sealed = req.cookies.get(FLOW_COOKIE)?.value;
-  const flow = sealed ? unseal(sealed) : null;
   if (!flow) return back("failed");
-  const { verifier, state } = JSON.parse(flow) as { verifier: string; state: string };
+  const { verifier, state } = flow;
   if (req.nextUrl.searchParams.get("state") !== state) return back("failed");
 
   try {

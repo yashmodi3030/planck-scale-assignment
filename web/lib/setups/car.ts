@@ -83,13 +83,17 @@ export const car: Setup = {
     },
   },
   examples: [
-    "Alignment machine kharab hai, 5 baje tak chalu ho jayegi",
+    "Alignment machine kharab hai, 2 ghante mein chalu ho jayegi",
     "J-2046 ka clutch plate nahi aaya, vendor kal bhejega",
     "J-2043 mein brake disc bhi gaya hai, customer se approval lena hai",
     "Billing wala system atka hai, gaadiyan ready khadi hain, 1 ghanta lagega",
     "Alignment machine chalu ho gayi",
     "Kal Sunday ko workshop khula hai kya?",
   ],
+  practice: {
+    event: "blocked", kind: "machine", station: "align", report_numbers: [], quote: "Alignment machine kharab hai",
+    time_quote: "2 ghante mein chalu ho jayegi", time_means: "works_again", back_in_minutes: 120, back_at_clock: "",
+  },
   sample: [
     [2038, "Ritu S.", "Baleno, washing and bill left", "bay", "signoff", 40, "hinglish", "waiting"],
     [2039, "George T.", "City, wheel balancing", "align", "running", -15, "en"],

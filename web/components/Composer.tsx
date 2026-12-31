@@ -2,12 +2,13 @@
 import { useState } from "react";
 import { act, blockProblem, board, describe, openBlockers, setupOf, touches, type BlockInput, type State } from "@/lib/core";
 import { checkReading, type RawReading, type Reading } from "@/lib/reading";
+import type { Did } from "@/lib/tour";
 import type { Ai } from "./AiConnection";
 import type { Dispatch } from "./Desk";
 import { Recorder } from "./Recorder";
 import { fromTimeInput, toTimeInput } from "./time";
 
-type Props = { state: State; now: number; ai: Ai | null; dispatch: Dispatch; onAiLost: () => void; onSaved: (notice: string) => void };
+type Props = { state: State; now: number; ai: Ai | null; dispatch: Dispatch; onAiLost: () => void; onSaved: (notice: string) => void; tour: ((did: Did) => void) | null };
 type Step =
   | { at: "write" }
   | { at: "reading" }
@@ -17,18 +18,28 @@ type Step =
 type Cost = { model: string; ms: number; cost: number | null };
 
 
-export function Composer({ state, now, ai, dispatch, onAiLost, onSaved }: Props) {
+export function Composer({ state, now, ai, dispatch, onAiLost, onSaved, tour }: Props) {
   const setup = setupOf(state);
   const [message, setMessage] = useState("");
   const [step, setStep] = useState<Step>({ at: "write" });
   const [error, setError] = useState("");
   const [cost, setCost] = useState<Cost | null>(null);
 
+  const use = (raw: RawReading, asked: number) => {
+    const reading = checkReading(setup, raw, message, asked);
+    if (reading.event === "other") setStep({ at: "other", notes: reading.notes });
+    else if (reading.event === "cleared") setStep({ at: "cleared", reading });
+    else setStep({ at: "form", start: reading, notes: reading.notes, byAi: true });
+  };
   const read = async () => {
     setError("");
     setCost(null);
-    setStep({ at: "reading" });
     const asked = Date.now();
+    if (tour) {
+      use(setup.practice, asked);
+      return tour("read");
+    }
+    setStep({ at: "reading" });
     try {
       const r = await fetch("/api/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, clock: toTimeInput(asked), setup: setup.id }) });
       const data = await r.json();
@@ -38,10 +49,7 @@ export function Composer({ state, now, ai, dispatch, onAiLost, onSaved }: Props)
         return setStep({ at: "write" });
       }
       setCost(data);
-      const reading = checkReading(setup, data.raw as RawReading, message, asked);
-      if (reading.event === "other") setStep({ at: "other", notes: reading.notes });
-      else if (reading.event === "cleared") setStep({ at: "cleared", reading });
-      else setStep({ at: "form", start: reading, notes: reading.notes, byAi: true });
+      use(data.raw, asked);
     } catch {
       setError("The message could not be read. Check your connection, or fill in the form by hand.");
       setStep({ at: "write" });
@@ -61,18 +69,18 @@ export function Composer({ state, now, ai, dispatch, onAiLost, onSaved }: Props)
         <textarea aria-label="Staff message" rows={3} maxLength={1000} placeholder="Paste a message in Hindi, Hinglish or English" value={message} onChange={(e) => { setMessage(e.target.value); if (step.at !== "reading") setStep({ at: "write" }); }} disabled={step.at === "reading"} />
         {step.at === "write" && !message && (
           <ul className="examples" aria-label="Example messages">
-            {setup.examples.map((x) => <li key={x}><button type="button" onClick={() => setMessage(x)}>{x}</button></li>)}
+            {setup.examples.map((x) => <li key={x}><button type="button" onClick={() => { setMessage(x); tour?.("picked"); }}>{x}</button></li>)}
           </ul>
         )}
         {error && <p className="warn" role="alert">{error}</p>}
         {(step.at === "write" || step.at === "reading") && (
           <div className="actions">
-            <button className="button" type="submit" disabled={!ai?.connected || !message.trim() || step.at === "reading"}>{step.at === "reading" ? "Reading" : "Read message"}</button>
+            <button className="button" type="submit" disabled={!(ai?.connected || tour) || !message.trim() || step.at === "reading"}>{step.at === "reading" ? "Reading" : "Read message"}</button>
             <button className="button light" type="button" onClick={byHand} disabled={step.at === "reading"}>Fill in by hand</button>
             {ai?.connected && <Recorder disabled={step.at === "reading"} onText={(t) => { setError(""); setMessage(t); }} onError={(e, lost) => { setError(e); if (lost) onAiLost(); }} />}
           </div>
         )}
-        {step.at === "write" && ai && !ai.connected && <p className="hint">Connect OpenRouter to have messages read for you. Filling in by hand works without it.</p>}
+        {step.at === "write" && ai && !ai.connected && !tour && <p className="hint">Connect OpenRouter to have messages read for you. Filling in by hand works without it.</p>}
       </form>
       {step.at === "form" && <BlockForm key={JSON.stringify(step.start)} {...step} state={state} now={now} dispatch={dispatch} onSaved={done} onCancel={() => setStep({ at: "write" })} />}
       {step.at === "cleared" && <Cleared reading={step.reading} state={state} dispatch={dispatch} onSaved={done} onCancel={() => setStep({ at: "write" })} />}
