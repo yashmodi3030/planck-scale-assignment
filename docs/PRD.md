@@ -1,6 +1,6 @@
 # Promise Desk: PRD
 
-Version 0.1, 31 Dec 2026. This file and the Notion page say the same thing. Scope changes go here first, then into code.
+Version 1.0, 31 Dec 2026. This file and the Notion page say the same thing. Scope changes go here first, then into code.
 
 ## 1. One sentence
 
@@ -60,7 +60,7 @@ Without AI connected, step 3 is filled in by hand. Everything else is identical.
 | Draft the patient message | Code, templates in 3 languages | Fixed wording is safer |
 | Approve or edit each message | Person | Always |
 
-One AI call in the whole product. That is deliberate.
+One AI call per message, plus one to write down a voice note, which the person reads before going on. That is deliberate.
 
 ## 7. Scope
 
@@ -77,7 +77,15 @@ One AI call in the whole product. That is deliberate.
 | 7 | Clear a blocker, mark a report ready | The rail and list update |
 | 8 | History | Every change is listed with time and who or what did it |
 
-**V1:** scored test set for message reading with a plain-rules baseline, car service centre setup on the same core, add or import own reports, voice notes, public link.
+**V1**
+
+| # | Feature | Status |
+|---|---|---|
+| 9 | Scored test set for message reading, with a plain-rules baseline | Built. 39 of 40 unseen forms right, none false ([results](READING_TEST.md)) |
+| 10 | Car service centre on the same core | Built |
+| 11 | Add or paste own reports | Built |
+| 12 | Voice notes | Built. Tested with generated speech only |
+| 13 | Public link | Waiting for the owner's approval |
 
 **V2:** shared data for several staff, home-builder repairs and marketplace seller setups, reading patient replies, owner's weekly view of causes.
 
@@ -97,13 +105,14 @@ One AI call in the whole product. That is deliberate.
 ## 9. Models
 
 - All calls go through OpenRouter, so the model is one setting.
-- Starting model: `anthropic/claude-haiku-5.5` (listed at $0.10 per million input tokens and $0.50 output on 31 Dec 2026).
+- Started with `anthropic/claude-haiku-5.5`. The reading test chose `google/gemma-4-31b-it` ($0.059 per million input tokens, $0.098 output, 31 Dec 2026).
+- Voice notes: `elevenlabs/scribe-v3`, because it kept spoken report numbers as digits.
 - **Choosing rule, written before any results:** on the V1 test set, take the cheapest model that never accepts a wrong machine or wrong time, and fills at least 90% of forms correctly.
 
 ## 10. Data and privacy
 
 - All patients in the sample day are invented.
-- The AI gets the staff message, the machine list and the current time. It does not get the patient list.
+- The AI gets the staff message, the machine list and the current time. It does not get the patient list. A voice recording goes to the speech model and is not kept by us.
 - Patient messages carry a report number and a time, never a test name or result.
 
 ## 11. Security
@@ -117,6 +126,8 @@ One AI call in the whole product. That is deliberate.
 | Shared, built once | Per industry | Per business |
 |---|---|---|
 | Promise, blocker, next person, approved update, history, message reader | Kinds of blocker, stations, who acts, wording, what "ready" means | Machines, run times, people, languages, opening hours |
+
+What the car setup needed: one file of stations, causes, wording and sample data. What did not fit: workshop staff name cars by model ("Swift wala"), and the core only knows job card numbers, so the person types the number.
 
 Known break point: home-builder repairs need "failed again" and proof of the fix, which this core does not have.
 
@@ -147,3 +158,4 @@ Known break point: home-builder repairs need "failed again" and proof of the fix
 | Time | Change | Approved by |
 |---|---|---|
 | 31 Dec, 12:30 | First version | Idea approved by owner |
+| 31 Dec, 22:30 | V1 built: car service, own entries, voice, reading test. Model changed by the test | V1 approved by owner |

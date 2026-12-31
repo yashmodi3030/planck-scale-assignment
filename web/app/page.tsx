@@ -1,5 +1,5 @@
 import { Desk } from "@/components/Desk";
 
 export default function Page() {
-  return <Desk />;
+  return <Desk key="lab" setupId="lab" />;
 }

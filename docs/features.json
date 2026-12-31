@@ -10,7 +10,7 @@
       "Click Disconnect"
     ],
     "passes": false,
-    "note": "Tested only against a stand-in for OpenRouter. Needs one run with a real account."
+    "note": "Sign-in works with a real account. Disconnect has not been tried against it."
   },
   {
     "id": "today",
@@ -31,8 +31,8 @@
       "Click Read message",
       "Check the filled form and the quoted words"
     ],
-    "passes": false,
-    "note": "Tested only against a stand-in for OpenRouter. Needs one run with a real account."
+    "passes": true,
+    "note": "Run with a real OpenRouter account on 31 Dec. Scores: READING_TEST.md."
   },
   {
     "id": "hand",
@@ -84,5 +84,61 @@
       "Open History at the bottom"
     ],
     "passes": true
+  },
+  {
+    "id": "test",
+    "version": "v1",
+    "feature": "Scored reading test",
+    "steps": [
+      "Open /test",
+      "Choose Unseen and a model",
+      "Run the test"
+    ],
+    "passes": true
+  },
+  {
+    "id": "car",
+    "version": "v1",
+    "feature": "Car service centre on the same core",
+    "steps": [
+      "Open /car",
+      "Read the first example",
+      "Save problem"
+    ],
+    "passes": true
+  },
+  {
+    "id": "own",
+    "version": "v1",
+    "feature": "Add or paste own entries",
+    "steps": [
+      "Start an empty day",
+      "Add one",
+      "Paste a row from a sheet"
+    ],
+    "passes": true
+  },
+  {
+    "id": "voice",
+    "version": "v1",
+    "feature": "Voice notes",
+    "steps": [
+      "Click Record voice note",
+      "Speak",
+      "Click Stop recording",
+      "Check the words"
+    ],
+    "passes": false,
+    "note": "Works with generated speech. Needs one run with a real person and microphone."
+  },
+  {
+    "id": "link",
+    "version": "v1",
+    "feature": "Public link",
+    "steps": [
+      "Open the link on another device"
+    ],
+    "passes": false,
+    "note": "Not deployed. Needs approval."
   }
 ]

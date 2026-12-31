@@ -7,7 +7,7 @@ const devanagari = Anek_Devanagari({ subsets: ["devanagari"], variable: "--devan
 
 export const metadata: Metadata = {
   title: "Promise Desk",
-  description: "Helps the front desk of a diagnostic lab tell patients about a late report before they have to ask.",
+  description: "Helps the front desk tell customers about a late promise before they have to ask.",
 };
 export const viewport: Viewport = { themeColor: "#e9f0f3" };
 

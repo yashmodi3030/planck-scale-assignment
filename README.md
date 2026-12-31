@@ -4,7 +4,11 @@ When something goes wrong in a diagnostic lab, Promise Desk shows which promised
 
 AI only reads the staff member's messy message (Hindi, Hinglish or English) and fills in a form. Code does all the time calculations. A person confirms the problem and approves every message.
 
-Status: working prototype with invented patients. It has not been tested in a real lab.
+The same core also runs a car service centre (`/car`). Only one setup file differs.
+
+The AI filled 39 of 40 unseen test forms correctly and accepted nothing false; keyword rules managed 15. We wrote those messages ourselves. [Full results](docs/READING_TEST.md)
+
+Status: working prototype with invented people. It has not been tested in a real lab or workshop.
 
 ## Run it
 

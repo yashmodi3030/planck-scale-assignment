@@ -1,8 +1,11 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { act, board, openBlockers, toldInTime, type Action, type State } from "@/lib/core";
-import { LAB } from "@/lib/lab";
-import { sampleDay } from "@/lib/sample";
+import { emptyDay, sampleDay } from "@/lib/sample";
+import type { Setup } from "@/lib/setup";
+import { SETUPS } from "@/lib/setups";
+import { AddPromises } from "./AddPromises";
 import { AiConnection, type Ai } from "./AiConnection";
 import { Composer } from "./Composer";
 import { Problems } from "./Problems";
@@ -10,22 +13,25 @@ import { Rail } from "./Rail";
 import { Row } from "./Row";
 
 // shortcut: one browser holds the lab's day, move to a shared database when two people need the same desk (V2)
-const STORE = "promise-desk-v1";
-const load = (): State => {
+const store = (setup: Setup) => `promise-desk-v2-${setup.id}`;
+const load = (setup: Setup): State => {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE) ?? "null");
-    if (saved?.reports && saved.blockers && saved.history) return saved;
+    const saved = JSON.parse(localStorage.getItem(store(setup)) ?? "null");
+    if (saved?.setup === setup.id && saved.reports && saved.blockers && saved.history) return saved;
   } catch {} // unreadable or blocked storage: start with the sample day
-  return sampleDay(Date.now());
+  return sampleDay(setup, Date.now());
 };
 
 export type Dispatch = (a: Action) => string | null;
 
-export function Desk() {
+export function Desk({ setupId }: { setupId: string }) {
+  const setup = SETUPS[setupId];
+  const { item, items, person, people } = setup.words;
   const [state, setState] = useState<State | null>(null);
   const [now, setNow] = useState(0);
   const [openId, setOpenId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [sure, setSure] = useState(false);
   const [ai, setAi] = useState<Ai | null>(null);
 
   const refreshAi = useCallback(async () => {
@@ -34,7 +40,7 @@ export function Desk() {
   }, []);
 
   useEffect(() => {
-    setState(load());
+    setState(load(setup));
     setNow(Date.now());
     const tick = setInterval(() => setNow(Date.now()), 15_000);
     const result = new URLSearchParams(location.search).get("ai");
@@ -47,16 +53,16 @@ export function Desk() {
     }
     void refreshAi();
     return () => clearInterval(tick);
-  }, [refreshAi]);
+  }, [refreshAi, setup]);
 
   useEffect(() => {
     if (!state) return;
     try {
-      localStorage.setItem(STORE, JSON.stringify(state));
+      localStorage.setItem(store(setup), JSON.stringify(state));
     } catch {
       setNotice("This browser is not saving changes. They will be lost when you close the page.");
     }
-  }, [state]);
+  }, [state, setup]);
 
   if (!state) return <main className="loading">Opening the desk</main>;
 
@@ -70,6 +76,20 @@ export function Desk() {
     } catch (e) {
       return e instanceof Error ? e.message : "That did not work.";
     }
+  };
+
+  // Own entries cannot be loaded again, so the first click on a day with them only warns.
+  const restart = (day: typeof sampleDay, done: string) => {
+    if (!state.sample && state.reports.length && !sure) {
+      setSure(true);
+      return setNotice(`This removes your ${state.reports.length} ${items} and the history from this browser. Click again to go ahead.`);
+    }
+    setSure(false);
+    const t = Date.now();
+    setState(day(setup, t));
+    setNow(t);
+    setOpenId(null);
+    setNotice(done);
   };
 
   const looks = board(state, now);
@@ -89,7 +109,7 @@ export function Desk() {
   const rows = (list: typeof looks) => (
     <ul className="rows">
       {list.map((l) => (
-        <Row key={l.report.id} look={l} now={now} open={openId === l.report.id} onToggle={() => setOpenId(openId === l.report.id ? null : l.report.id)} dispatch={dispatch} onApproved={approved} />
+        <Row key={l.report.id} setup={setup} look={l} now={now} open={openId === l.report.id} onToggle={() => setOpenId(openId === l.report.id ? null : l.report.id)} dispatch={dispatch} onApproved={approved} />
       ))}
     </ul>
   );
@@ -98,19 +118,23 @@ export function Desk() {
     <>
       <header className="top">
         <p className="brand">Promise Desk</p>
-        <p className="lab">{LAB}, sample day with invented patients</p>
+        <p className="lab">{setup.business}{state.sample ? `, sample day with invented ${people}` : ""}</p>
+        <nav aria-label="Business type">
+          <Link href="/" aria-current={setup.id === "lab" ? "page" : undefined}>Lab</Link>
+          <Link href="/car" aria-current={setup.id === "car" ? "page" : undefined}>Car service</Link>
+        </nav>
         <AiConnection ai={ai} onChange={refreshAi} />
       </header>
       <main>
         <div className="headline">
-          <h1>{toTell.length === 0 ? "Every patient has the right time." : toTell.length === 1 ? "1 patient needs a message." : `${toTell.length} patients need a message.`}</h1>
+          <h1>{!state.reports.length ? `Add today's ${items} to begin.` : toTell.length === 0 ? `Every ${person} has the right time.` : toTell.length === 1 ? `1 ${person} needs a message.` : `${toTell.length} ${people} need a message.`}</h1>
           {score.slipped > 0 && (
             <p>
-              Of {score.slipped} report{score.slipped === 1 ? "" : "s"} that slipped, {score.inTime} {score.inTime === 1 ? "patient was" : "patients were"} told before the promised time.
+              Of {score.slipped} {score.slipped === 1 ? item : items} that slipped, {score.inTime} {score.inTime === 1 ? `${person} was` : `${people} were`} told before the promised time.
             </p>
           )}
         </div>
-        <Rail looks={looks} now={now} openId={openId} onPick={setOpenId} />
+        <Rail setup={setup} looks={looks} now={now} openId={openId} onPick={setOpenId} />
         <p className="notice" role="status">{notice}</p>
         <div className="work">
           <div className="side">
@@ -120,14 +144,14 @@ export function Desk() {
           <div className="lists">
             {toTell.length > 0 && (
               <section>
-                <h2>Tell these patients first</h2>
+                <h2>Tell these {people} first</h2>
                 {rows(toTell)}
               </section>
             )}
-            <section>
+            {state.reports.length > 0 && <section>
               <h2>Has the right time</h2>
-              {fine.length ? rows(fine) : <p className="empty">Reports move here once the patient has a time you can keep.</p>}
-            </section>
+              {fine.length ? rows(fine) : <p className="empty">{item[0].toUpperCase() + items.slice(1)} move here once the {person} has a time you can keep.</p>}
+            </section>}
             {ready.length > 0 && (
               <section>
                 <h2>Ready</h2>
@@ -135,7 +159,7 @@ export function Desk() {
               </section>
             )}
             <details className="history">
-              <summary>History, {state.history.length} entries</summary>
+              <summary>History ({state.history.length})</summary>
               <ol>
                 {state.history.map((h, i) => (
                   <li key={state.history.length - i}>
@@ -146,9 +170,12 @@ export function Desk() {
                 ))}
               </ol>
             </details>
-            <button className="quiet" onClick={() => { setState(sampleDay(Date.now())); setNow(Date.now()); setOpenId(null); setNotice("A fresh sample day is loaded. Earlier changes are gone."); }}>
-              Start a fresh sample day
-            </button>
+            <AddPromises setup={setup} state={state} dispatch={dispatch} onAdded={setNotice} />
+            <div className="actions">
+              <button className="button light" onClick={() => restart(sampleDay, "A fresh sample day is loaded.")}>Start a fresh sample day</button>
+              <button className="button light" onClick={() => restart(emptyDay, `The day is empty. Add your own ${items} below.`)}>Start an empty day</button>
+            </div>
+            <Link className="quiet" href="/test">How well does the AI read messages?</Link>
           </div>
         </div>
       </main>

@@ -1,12 +1,14 @@
 "use client";
 import { MIN, clock, type Look } from "@/lib/core";
-import { STATIONS, type StationId } from "@/lib/lab";
+import type { Setup } from "@/lib/setup";
 
 const HOUR = 60 * MIN;
 const SLOT = 15 * MIN;
 
-/** Each report is a sample tube standing at its promised time. The cap colour is the machine it needs. */
-export function Rail({ looks, now, openId, onPick }: { looks: Look[]; now: number; openId: string | null; onPick: (id: string) => void }) {
+export const cap = (setup: Setup, station: string) => ({ "--cap": setup.stations[station].color }) as React.CSSProperties;
+
+/** Each promise stands at its promised time: a sample tube in a lab, a key tag in a workshop. The top colour is the station it needs. */
+export function Rail({ setup, looks, now, openId, onPick }: { setup: Setup; looks: Look[]; now: number; openId: string | null; onPick: (id: string) => void }) {
   const shown = looks.filter((l) => l.status !== "ready").sort((a, b) => a.report.promisedAt - b.report.promisedAt);
   const times = shown.map((l) => l.report.promisedAt);
   // shortcut: shows at most 14 hours, later tubes stand at the right edge
@@ -16,7 +18,7 @@ export function Rail({ looks, now, openId, onPick }: { looks: Look[]; now: numbe
   const x = (t: number) => (Math.min(Math.max(t, start), end - SLOT) - start) / (end - start) * 100;
   const height = new Map<number, number>();
   const hours = Array.from({ length: (end - start) / HOUR }, (_, i) => start + i * HOUR);
-  const used = [...new Set(shown.map((l) => l.report.station))] as StationId[];
+  const used = [...new Set(shown.map((l) => l.report.station))];
 
   return (
     <section className="rail" aria-label="Today's promised times">
@@ -34,11 +36,11 @@ export function Rail({ looks, now, openId, onPick }: { looks: Look[]; now: numbe
             return (
               <button
                 key={l.report.id}
-                className={`tube ${l.report.station} ${l.status}`}
+                className={`tube ${setup.marker} ${l.status}`}
                 aria-pressed={openId === l.report.id}
-                style={{ left: `${x(slot * SLOT)}%`, bottom: `${28 + level * 38}px` }}
-                title={`${l.report.id}, ${l.report.patient}, ${clock(l.report.promisedAt)}. ${words}`}
-                aria-label={`${l.report.id}, ${l.report.patient}, promised ${clock(l.report.promisedAt)}. ${words}`}
+                style={{ left: `${x(slot * SLOT)}%`, bottom: `${28 + level * 38}px`, ...cap(setup, l.report.station) }}
+                title={`${l.report.id}, ${l.report.customer}, ${clock(l.report.promisedAt)}. ${words}`}
+                aria-label={`${l.report.id}, ${l.report.customer}, promised ${clock(l.report.promisedAt)}. ${words}`}
                 onClick={() => { onPick(l.report.id); document.getElementById(l.report.id)?.scrollIntoView({ block: "center" }); }}
               />
             );
@@ -46,7 +48,7 @@ export function Rail({ looks, now, openId, onPick }: { looks: Look[]; now: numbe
         </div>
       </div>
       <ul className="legend">
-        {used.map((s) => <li key={s}><i className={s} />{STATIONS[s].name}</li>)}
+        {used.map((s) => <li key={s}><i style={cap(setup, s)} />{setup.stations[s].name}</li>)}
         <li><i className="flag" />Needs a message</li>
       </ul>
     </section>
