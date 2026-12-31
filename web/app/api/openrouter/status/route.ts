@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { MODEL, OPENROUTER, savedKey } from "@/lib/openrouter";
 
@@ -7,6 +6,7 @@ export async function GET() {
   return NextResponse.json({
     connected: Boolean(key),
     model: MODEL,
-    manageUrl: key ? `${OPENROUTER}/keys/${createHash("sha256").update(key).digest("hex")}` : null,
+    // The keys list, not /keys/<hash>: that page can be a 404 even for a working key.
+    manageUrl: key ? `${OPENROUTER}/keys` : null,
   });
 }
