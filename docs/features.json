@@ -1,0 +1,88 @@
+[
+  {
+    "id": "connect",
+    "version": "mvp",
+    "feature": "Connect OpenRouter by sign-in",
+    "steps": [
+      "Click Connect OpenRouter",
+      "Approve at OpenRouter",
+      "Come back and see AI connected",
+      "Click Disconnect"
+    ],
+    "passes": false,
+    "note": "Tested only against a stand-in for OpenRouter. Needs one run with a real account."
+  },
+  {
+    "id": "today",
+    "version": "mvp",
+    "feature": "Today's promises on a time rail",
+    "steps": [
+      "Open the page",
+      "See 20 sample reports, one overdue"
+    ],
+    "passes": true
+  },
+  {
+    "id": "read",
+    "version": "mvp",
+    "feature": "Read a staff message with AI",
+    "steps": [
+      "Click an example message",
+      "Click Read message",
+      "Check the filled form and the quoted words"
+    ],
+    "passes": false,
+    "note": "Tested only against a stand-in for OpenRouter. Needs one run with a real account."
+  },
+  {
+    "id": "hand",
+    "version": "mvp",
+    "feature": "Fill the form by hand with no AI",
+    "steps": [
+      "Click Fill in by hand",
+      "Choose Biochemistry analyser",
+      "Save problem"
+    ],
+    "passes": true
+  },
+  {
+    "id": "cause",
+    "version": "mvp",
+    "feature": "One cause finds every affected report",
+    "steps": [
+      "Save a machine problem",
+      "See held reports turn red, sorted by who is hurt most"
+    ],
+    "passes": true
+  },
+  {
+    "id": "approve",
+    "version": "mvp",
+    "feature": "Draft, edit and approve one message",
+    "steps": [
+      "Open a patient",
+      "Remove the time and see it refused",
+      "Approve and paste elsewhere"
+    ],
+    "passes": true
+  },
+  {
+    "id": "clear",
+    "version": "mvp",
+    "feature": "Clear a problem, mark a report ready",
+    "steps": [
+      "Click Mark as solved",
+      "Open a report and click Mark report ready"
+    ],
+    "passes": true
+  },
+  {
+    "id": "history",
+    "version": "mvp",
+    "feature": "History of every change",
+    "steps": [
+      "Open History at the bottom"
+    ],
+    "passes": true
+  }
+]
