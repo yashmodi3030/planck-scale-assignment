@@ -1,6 +1,6 @@
 # Promise Desk: PRD
 
-Version 1.0, 31 Dec 2026. This file and the Notion page say the same thing. Scope changes go here first, then into code.
+Version 1.1, 1 Jan 2027. This file and the Notion page say the same thing. Scope changes go here first, then into code.
 
 ## 1. One sentence
 
